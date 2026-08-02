@@ -30,10 +30,8 @@ function getOrCreateWS(token: string): WebSocket {
 
   wsInstance.onclose = () => {
     wsInstance = null;
-    // Reconnect after 2s
     setTimeout(() => {
-      const t = localStorage.getItem("medcon-token");
-      if (t) getOrCreateWS(t);
+      if (token) getOrCreateWS(token);
     }, 2000);
   };
 

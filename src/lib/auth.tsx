@@ -1,12 +1,13 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import type { AuthUser } from "@/types";
+import { supabase } from "@/lib/supabase";
 
 interface AuthContextType {
   user: AuthUser | null;
   token: string | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<string | null>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -14,7 +15,7 @@ const AuthContext = createContext<AuthContextType>({
   token: null,
   loading: true,
   login: async () => null,
-  logout: () => {},
+  logout: async () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -23,36 +24,71 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem("medcon-token");
-    const storedUser = localStorage.getItem("medcon-user");
-    if (stored && storedUser) {
-      setToken(stored);
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch {
-        localStorage.removeItem("medcon-token");
-        localStorage.removeItem("medcon-user");
+    const syncSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      const authUser = session?.user;
+
+      if (authUser) {
+        setToken(session.access_token);
+        setUser({
+          id: authUser.id,
+          name: authUser.user_metadata?.name ?? authUser.email ?? "User",
+          email: authUser.email ?? "",
+          role: authUser.user_metadata?.role ?? "PATIENT",
+          isVerified: authUser.user_metadata?.isVerified ?? false,
+        });
+      } else {
+        setToken(null);
+        setUser(null);
       }
-    }
-    setLoading(false);
+
+      setLoading(false);
+    };
+
+    syncSession();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        setToken(session.access_token);
+        setUser({
+          id: session.user.id,
+          name: session.user.user_metadata?.name ?? session.user.email ?? "User",
+          email: session.user.email ?? "",
+          role: session.user.user_metadata?.role ?? "PATIENT",
+          isVerified: session.user.user_metadata?.isVerified ?? false,
+        });
+      } else {
+        setToken(null);
+        setUser(null);
+      }
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   async function login(email: string, password: string): Promise<string | null> {
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    const data = await res.json();
-    if (!res.ok) return data.error || "Login failed";
-    setToken(data.token);
-    setUser(data.user);
-    localStorage.setItem("medcon-token", data.token);
-    localStorage.setItem("medcon-user", JSON.stringify(data.user));
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return error.message || "Login failed";
+
+    const session = data.session;
+    const authUser = data.user;
+
+    if (session && authUser) {
+      setToken(session.access_token);
+      setUser({
+        id: authUser.id,
+        name: authUser.user_metadata?.name ?? authUser.email ?? "User",
+        email: authUser.email ?? "",
+        role: authUser.user_metadata?.role ?? "PATIENT",
+        isVerified: authUser.user_metadata?.isVerified ?? false,
+      });
+    }
+
     return null;
   }
 
-  function logout() {
+  async function logout() {
+    await supabase.auth.signOut();
     setToken(null);
     setUser(null);
     localStorage.removeItem("medcon-token");

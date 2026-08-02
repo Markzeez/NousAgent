@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { supabase } from "@/lib/supabase";
 
 const ROLES = [
   { value: "PATIENT", label: "Patient", icon: "👤" },
@@ -21,14 +22,28 @@ export default function RegisterPage() {
     e.preventDefault();
     setLoading(true);
     setError("");
-    const res = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...form, role }),
+
+    const { error } = await supabase.auth.signUp({
+      email: form.email,
+      password: form.password,
+      options: {
+        data: {
+          name: form.name,
+          role,
+          phone: form.phone,
+          specialty: form.specialty,
+          licenseNumber: form.licenseNumber,
+          isVerified: role === "PATIENT",
+        },
+      },
     });
-    const data = await res.json();
+
     setLoading(false);
-    if (!res.ok) { setError(data.error || "Registration failed."); return; }
+    if (error) {
+      setError(error.message || "Registration failed.");
+      return;
+    }
+
     navigate("/auth/login?registered=1");
   }
 

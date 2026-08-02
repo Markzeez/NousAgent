@@ -17,7 +17,7 @@ export default function LoginPage() {
     const err = await login(email, password);
     setLoading(false);
     if (err) {
-      setError("Invalid email or password.");
+      setError(err);
     } else {
       navigate("/dashboard");
     }
