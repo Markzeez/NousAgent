@@ -1,50 +1,53 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { supabase } from "@/lib/supabase";
+import toast from "react-hot-toast";
+import { useAuth } from "@/lib/auth";
+import { validateEmail, validatePassword, validateName, validatePhone, validateForm } from "@/lib/validators";
 
 const ROLES = [
-  { value: "PATIENT", label: "Patient", icon: "👤" },
-  { value: "DOCTOR", label: "Doctor", icon: "🩺" },
-  { value: "PHARMACIST", label: "Pharmacist", icon: "💊" },
-  { value: "NURSE", label: "Nurse", icon: "🏥" },
-  { value: "LAB_SCIENTIST", label: "Lab Scientist", icon: "🔬" },
+  { value: "PATIENT", label: "Patient", icon: "����" },
+  { value: "DOCTOR", label: "Doctor", icon: "����" },
+  { value: "PHARMACIST", label: "Pharmacist", icon: "����" },
+  { value: "NURSE", label: "Nurse", icon: "����" },
+  { value: "LAB_SCIENTIST", label: "Lab Scientist", icon: "����" },
 ];
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const { register } = useAuth();
   const [role, setRole] = useState("PATIENT");
   const [form, setForm] = useState({ name: "", email: "", password: "", phone: "", specialty: "", licenseNumber: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const isPro = role !== "PATIENT";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const errors = validateForm(form, {
+      name: validateName,
+      email: validateEmail,
+      password: validatePassword,
+      phone: validatePhone,
+    });
+
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
     setLoading(true);
     setError("");
 
-    const { error } = await supabase.auth.signUp({
-      email: form.email,
-      password: form.password,
-      options: {
-        data: {
-          name: form.name,
-          role,
-          phone: form.phone,
-          specialty: form.specialty,
-          licenseNumber: form.licenseNumber,
-          isVerified: role === "PATIENT",
-        },
-      },
-    });
+    const err = await register({ name: form.name, email: form.email, password: form.password, role });
 
     setLoading(false);
-    if (error) {
-      setError(error.message || "Registration failed.");
+    if (err) {
+      setError(err);
+      toast.error(err);
       return;
     }
 
-    navigate("/auth/login?registered=1");
+    toast.success("Account created successfully!");
+    navigate("/dashboard");
   }
 
   return (
@@ -78,21 +81,25 @@ export default function RegisterPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Full name</label>
                 <input type="text" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent" placeholder="Jane Doe" />
+                {fieldErrors.name && <p className="mt-1 text-xs text-red-600">{fieldErrors.name}</p>}
               </div>
               <div className="col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
                 <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent" placeholder="you@example.com" />
+                {fieldErrors.email && <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
                 <input type="password" required minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent" placeholder="Min 8 chars" />
+                {fieldErrors.password && <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
                 <input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent" placeholder="+1 555 0100" />
+                {fieldErrors.phone && <p className="mt-1 text-xs text-red-600">{fieldErrors.phone}</p>}
               </div>
               {isPro && (
                 <>

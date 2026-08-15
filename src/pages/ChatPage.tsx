@@ -1,14 +1,28 @@
 import { useEffect, useRef, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import { Video, Phone, PhoneOff } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSocket } from "@/hooks/useSocket";
-import { apiFetch } from "@/lib/api";
+import { useApi } from "@/hooks/useApi";
 import type { Message } from "@/types";
+import Skeleton, { SkeletonChatMessages, SkeletonCircle, SkeletonText } from "@/components/Skeleton";
+
+interface IncomingCallData {
+  roomId: string;
+  callerId: string;
+  callerName: string;
+  callerRole: string;
+  hasVideo: boolean;
+  hasAudio: boolean;
+}
 
 export default function ChatPage() {
   const { roomId } = useParams<{ roomId: string }>();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { emit, on } = useSocket();
+  const { get, post } = useApi();
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -16,6 +30,8 @@ export default function ChatPage() {
   const [typingUser, setTypingUser] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [ambulanceActive, setAmbulanceActive] = useState(false);
+  const [incomingCall, setIncomingCall] = useState<IncomingCallData | null>(null);
+  const [calling, setCalling] = useState(false);
 
   const bottomRef = useRef<HTMLDivElement>(null);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -23,19 +39,73 @@ export default function ChatPage() {
   // Load message history
   useEffect(() => {
     if (!user || !roomId) return;
-    apiFetch(`/api/chat/${roomId}`).then((r) => {
-      if (!r.ok) return;
-      return r.json();
-    }).then((msgs) => {
-      if (msgs) setMessages(msgs);
-      setLoading(false);
-    });
 
-    apiFetch("/api/booking").then((r) => r.json()).then((bookings) => {
-      const b = bookings.find((bk: any) => bk.room_id === roomId);
-      if (b) setRoomInfo(b);
+    get<Message[]>(`/api/chat/${roomId}`)
+      .then((msgs) => {
+        if (msgs) setMessages(msgs);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+
+    get<any[]>("/api/booking")
+      .then((bookings) => {
+        const b = bookings.find((bk: any) => bk.room_id === roomId);
+        if (b) setRoomInfo(b);
+      })
+      .catch(() => undefined);
+  }, [user, roomId, get]);
+
+  const isPatient = user?.role === "PATIENT";
+  const otherPerson = roomInfo ? (isPatient ? roomInfo.professional : roomInfo.patient) : null;
+
+  function startVideoCall() {
+    if (!user || !roomId || !otherPerson) return;
+    setCalling(true);
+    emit("video:call", {
+      roomId,
+      targetUserId: otherPerson.id,
+      callerName: user.name,
+      hasVideo: true,
+      hasAudio: true,
     });
-  }, [user, roomId]);
+    setTimeout(() => {
+      navigate(`/video/${roomId}?targetUserId=${otherPerson.id}&targetUserName=${encodeURIComponent(otherPerson.name)}&initiate=true`);
+    }, 400);
+  }
+
+  function startVoiceCall() {
+    if (!user || !roomId || !otherPerson) return;
+    setCalling(true);
+    emit("video:call", {
+      roomId,
+      targetUserId: otherPerson.id,
+      callerName: user.name,
+      hasVideo: false,
+      hasAudio: true,
+    });
+    setTimeout(() => {
+      navigate(`/video/${roomId}?targetUserId=${otherPerson.id}&targetUserName=${encodeURIComponent(otherPerson.name)}&initiate=true`);
+    }, 400);
+  }
+
+  function acceptIncomingCall(call: IncomingCallData) {
+    emit("video:call_accepted", {
+      roomId: call.roomId,
+      callerId: call.callerId,
+      accepterId: user!.id,
+    });
+    navigate(`/video/${call.roomId}?targetUserId=${call.callerId}&targetUserName=${encodeURIComponent(call.callerName)}&initiate=false`);
+    setIncomingCall(null);
+  }
+
+  function declineIncomingCall(call: IncomingCallData) {
+    emit("video:call_declined", {
+      roomId: call.roomId,
+      callerId: call.callerId,
+      reason: "declined",
+    });
+    setIncomingCall(null);
+  }
 
   // Socket setup
   useEffect(() => {
@@ -74,13 +144,25 @@ export default function ChatPage() {
       }]);
     });
 
+    const removeIncomingCall = on<IncomingCallData>("video:incoming", (call) => {
+      if (call.roomId !== roomId) return;
+      setIncomingCall(call);
+    });
+
+    const removeCallDeclined = on<{ roomId: string; reason: string }>("video:call_declined", () => {
+      setCalling(false);
+      toast.error("Call declined by recipient.");
+    });
+
     return () => {
       removeMsg?.();
       removeTyping?.();
       removeAmb?.();
+      removeIncomingCall?.();
+      removeCallDeclined?.();
       emit("room:leave", { roomId });
     };
-  }, [user, roomId, emit, on]);
+  }, [user, roomId, emit, on, navigate]);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, typingUser]);
 
@@ -90,10 +172,11 @@ export default function ChatPage() {
     setMessages((prev) => [...prev, {
       id: `tmp_${Date.now()}`, room_id: roomId, sender_id: user.id,
       content: input.trim(), type: "text", is_read: false, created_at: new Date().toISOString(),
-      sender: { id: user.id, name: user.name, email: user.email, role: user.role, is_verified: true, is_available: true, created_at: "" },
+      sender: { id: user.id, name: user.name, email: user.email, role: user.role, is_verified: true, is_available: true, created_at: "", updated_at: "" },
     }]);
     setInput("");
     emit("typing:stop", { roomId });
+    toast.success("Message sent.");
   }
 
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -109,49 +192,118 @@ export default function ChatPage() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         emit("ambulance:dispatch", { patientId: user.id, location: { lat: pos.coords.latitude, lng: pos.coords.longitude }, severity: "critical", roomId });
-        apiFetch("/api/ambulance", { method: "POST", body: JSON.stringify({ latitude: pos.coords.latitude, longitude: pos.coords.longitude, severity: "critical" }) });
+        post("/api/ambulance", { latitude: pos.coords.latitude, longitude: pos.coords.longitude, severity: "critical" }).catch(() => undefined);
         setAmbulanceActive(true);
+        toast.success("Emergency response team has been notified.");
       },
       () => {
         emit("ambulance:dispatch", { patientId: user.id, location: { lat: 0, lng: 0, address: "Location unavailable" }, severity: "critical", roomId });
         setAmbulanceActive(true);
+        toast.error("Location could not be determined, but emergency help was notified.");
       }
     );
   }
-
-  const isPatient = user?.role === "PATIENT";
-  const otherPerson = roomInfo ? (isPatient ? roomInfo.professional : roomInfo.patient) : null;
 
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center"><div className="animate-spin w-8 h-8 border-2 border-sky-500 border-t-transparent rounded-full" /></div>;
   }
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50">
+    <div className="h-screen flex flex-col bg-gray-50 relative">
+      {/* Incoming call modal */}
+      {incomingCall && (
+        <div className="absolute inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-2xl p-6 max-w-sm w-full animate-[bounce_0.6s_ease-in-out]">
+            <div className="text-center mb-6">
+              <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-sky-400 to-cyan-500 flex items-center justify-center mb-4 animate-pulse shadow-lg">
+                {incomingCall.hasVideo ? <Video className="w-10 h-10 text-white" /> : <Phone className="w-10 h-10 text-white" />}
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-1">{incomingCall.callerName}</h3>
+              <p className="text-sm text-gray-500">{incomingCall.callerRole?.replace("_", " ")}</p>
+              <p className="text-sky-600 text-sm font-medium mt-2">
+                {incomingCall.hasVideo ? "Incoming video call…" : "Incoming voice call…"}
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={() => declineIncomingCall(incomingCall)}
+                className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-red-500 hover:bg-red-600 text-white font-semibold transition-colors"
+              >
+                <PhoneOff className="w-4 h-4" />
+                Decline
+              </button>
+              <button
+                onClick={() => acceptIncomingCall(incomingCall)}
+                className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold transition-colors"
+              >
+                {incomingCall.hasVideo ? <Video className="w-4 h-4" /> : <Phone className="w-4 h-4" />}
+                Accept
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <header className="bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link to="/dashboard" className="text-gray-400 hover:text-gray-600">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
           </Link>
-          <div className="w-9 h-9 rounded-full bg-sky-100 flex items-center justify-center text-sky-600 font-semibold text-sm">{otherPerson?.name?.[0] ?? "?"}</div>
-          <div>
-            <p className="text-sm font-semibold text-gray-900">{otherPerson?.name ?? "Loading…"}</p>
-            <p className="text-xs text-gray-400">{otherPerson?.role?.replace("_", " ") ?? ""}{otherPerson?.specialty ? ` · ${otherPerson.specialty}` : ""}</p>
-          </div>
+          {loading ? (
+            <>
+              <SkeletonCircle size="md" />
+              <div className="space-y-1.5">
+                <Skeleton.Base className="h-3.5 w-28 rounded" />
+                <Skeleton.Base className="h-2 w-36 rounded" />
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="w-9 h-9 rounded-full bg-sky-100 flex items-center justify-center text-sky-600 font-semibold text-sm">{otherPerson?.name?.[0] ?? "?"}</div>
+              <div>
+                <p className="text-sm font-semibold text-gray-900">{otherPerson?.name ?? "Unknown"}</p>
+                <p className="text-xs text-gray-400">{otherPerson?.role?.replace("_", " ") ?? ""}{otherPerson?.specialty ? ` · ${otherPerson.specialty}` : ""}</p>
+              </div>
+            </>
+          )}
         </div>
-        {isPatient && (
-          <button onClick={dispatchAmbulance} disabled={ambulanceActive}
-            className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-all ${ambulanceActive ? "bg-gray-100 text-gray-400 cursor-not-allowed" : "bg-red-500 text-white hover:bg-red-600 pulse-btn"}`}>
-            🚑 {ambulanceActive ? "Dispatched" : "Emergency"}
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {!loading && otherPerson && (
+            <>
+              <button onClick={startVoiceCall} disabled={calling}
+                className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 disabled:opacity-40 flex items-center justify-center transition-colors"
+                title="Voice call">
+                <Phone className="w-4 h-4" />
+              </button>
+              <button onClick={startVideoCall} disabled={calling}
+                className="w-9 h-9 rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100 disabled:opacity-40 flex items-center justify-center transition-colors"
+                title="Video call">
+                <Video className="w-4 h-4" />
+              </button>
+            </>
+          )}
+          {loading && (
+            <>
+              <Skeleton.Base className="w-9 h-9 rounded-lg" />
+              <Skeleton.Base className="w-9 h-9 rounded-lg" />
+            </>
+          )}
+          {isPatient && (
+            <button onClick={dispatchAmbulance} disabled={ambulanceActive}
+              className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-all ${ambulanceActive ? "bg-gray-100 text-gray-400 cursor-not-allowed" : "bg-red-500 text-white hover:bg-red-600 pulse-btn"}`}>
+              🚑 {ambulanceActive ? "Dispatched" : "Emergency"}
+            </button>
+          )}
+        </div>
       </header>
 
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
-        {messages.length === 0 && (
+        {loading ? (
+          <div className="pt-4"><SkeletonChatMessages count={5} /></div>
+        ) : messages.length === 0 ? (
           <div className="text-center text-gray-400 text-sm mt-8"><div className="text-3xl mb-2">💬</div><p>Start the conversation</p></div>
-        )}
-        {messages.map((msg) => {
+        ) : null}
+        {!loading && messages.map((msg) => {
           const isOwn = msg.sender_id === user?.id;
           const isSystem = msg.type === "system";
           if (isSystem) {

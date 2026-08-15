@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import toast from "react-hot-toast";
 import { useAuth } from "@/lib/auth";
+import { validateEmail, validatePassword, validateForm } from "@/lib/validators";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -9,16 +11,27 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const errors = validateForm({ email, password }, {
+      email: validateEmail,
+      password: validatePassword,
+    });
+
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
     setLoading(true);
     setError("");
     const err = await login(email, password);
     setLoading(false);
     if (err) {
       setError(err);
+      toast.error(err);
     } else {
+      toast.success("Welcome back! You are now signed in.");
       navigate("/dashboard");
     }
   }
@@ -45,19 +58,24 @@ export default function LoginPage() {
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required
                 className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent"
                 placeholder="you@example.com" />
+              {fieldErrors.email && <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>}
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
               <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required
                 className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent"
                 placeholder="••••••••" />
+              {fieldErrors.password && <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>}
             </div>
             <button type="submit" disabled={loading}
               className="w-full py-2.5 bg-sky-500 hover:bg-sky-600 disabled:opacity-60 text-white font-semibold rounded-xl transition-colors text-sm">
               {loading ? "Signing in…" : "Sign in"}
             </button>
           </form>
-          <p className="text-center text-sm text-gray-500 mt-6">
+          <p className="text-center text-sm text-gray-500 mt-4">
+            <Link to="/auth/forgot-password" className="text-sky-600 font-medium hover:underline">Forgot password?</Link>
+          </p>
+          <p className="text-center text-sm text-gray-500 mt-2">
             Don't have an account?{" "}
             <Link to="/auth/register" className="text-sky-600 font-medium hover:underline">Register</Link>
           </p>

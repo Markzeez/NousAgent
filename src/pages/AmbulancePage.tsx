@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
 import { useAuth } from "@/lib/auth";
 import { useSocket } from "@/hooks/useSocket";
-import { apiFetch } from "@/lib/api";
+import { useApi } from "@/hooks/useApi";
 
 type Severity = "mild" | "moderate" | "critical";
 type Stage = "idle" | "dispatched" | "en_route" | "arrived";
@@ -10,6 +11,7 @@ type Stage = "idle" | "dispatched" | "en_route" | "arrived";
 export default function AmbulancePage() {
   const { user } = useAuth();
   const { emit, on } = useSocket();
+  const { post } = useApi();
 
   const [severity, setSeverity] = useState<Severity>("critical");
   const [notes, setNotes] = useState("");
@@ -40,8 +42,15 @@ export default function AmbulancePage() {
     } catch { setError("Could not get your location. Dispatching without GPS."); }
     setLocating(false);
     emit("ambulance:dispatch", { patientId: user.id, location: { lat, lng, address: "" }, severity, roomId: undefined });
-    await apiFetch("/api/ambulance", { method: "POST", body: JSON.stringify({ latitude: lat, longitude: lng, severity, notes }) });
-    setStage("dispatched");
+    try {
+      await post("/api/ambulance", { latitude: lat, longitude: lng, severity, notes });
+      setStage("dispatched");
+      toast.success("Emergency dispatch request sent.");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Unable to dispatch ambulance.";
+      toast.error(message);
+      setError(message);
+    }
   }
 
   const STAGES = [

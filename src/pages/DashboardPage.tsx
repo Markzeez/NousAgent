@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { useAuth } from "@/lib/auth";
-import { apiFetch } from "@/lib/api";
+import { useApi } from "@/hooks/useApi";
 import { getPlanDisplayPrice, SUBSCRIPTION_PLANS, type SubscriptionPlan } from "@/lib/feeArrangement";
 import type { Booking } from "@/types";
+import Skeleton, { SkeletonBookingList, SkeletonQuickActions, SkeletonSubscriptionCard } from "@/components/Skeleton";
 
 const ROLE_COLORS: Record<string, string> = {
   PATIENT: "bg-blue-100 text-blue-700",
@@ -15,7 +17,9 @@ const ROLE_COLORS: Record<string, string> = {
 };
 
 export default function DashboardPage() {
+  const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { get } = useApi();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loadingBookings, setLoadingBookings] = useState(true);
   const [activePlanId, setActivePlanId] = useState<string | null>(null);
@@ -36,16 +40,25 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    apiFetch("/api/booking").then((r) => r.json()).then((data) => {
-      setBookings(Array.isArray(data) ? data : []);
-      setLoadingBookings(false);
-    }).catch(() => setLoadingBookings(false));
-  }, []);
+    get<Booking[]>("/api/booking")
+      .then((data) => {
+        setBookings(Array.isArray(data) ? data : []);
+        setLoadingBookings(false);
+      })
+      .catch(() => setLoadingBookings(false));
+  }, [get]);
 
   const handleSubscribe = (plan: SubscriptionPlan) => {
     localStorage.setItem("medcon-subscription", plan.id);
     setActivePlanId(plan.id);
     setSubscriptionMessage(`You are now subscribed to ${plan.name} for ${getPlanDisplayPrice(plan)}.`);
+    toast.success(`Subscribed to ${plan.name}.`);
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    toast.success("You have been signed out.");
+    navigate("/auth/login");
   };
 
   if (!user) return null;
@@ -67,7 +80,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-3">
             <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${ROLE_COLORS[user.role] || "bg-gray-100 text-gray-700"}`}>{user.role.replace("_", " ")}</span>
             <span className="text-sm text-gray-600">{user.name}</span>
-            <button onClick={logout} className="text-xs text-gray-400 hover:text-gray-600">Sign out</button>
+            <button onClick={handleLogout} className="text-xs text-gray-400 hover:text-gray-600">Sign out</button>
           </div>
         </div>
       </header>
@@ -78,7 +91,12 @@ export default function DashboardPage() {
           <p className="text-gray-500 text-sm mt-1">{isPatient ? "How can we help you today?" : "You have patients waiting for your expertise."}</p>
         </div>
 
-        {/* Subscription */}
+        {/* Subscription Skeleton or Real */}
+        {loadingBookings ? (
+          <div className="mb-8">
+            <SkeletonSubscriptionCard />
+          </div>
+        ) : (
         <div className="mb-8 rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-600 to-cyan-500 p-6 text-white shadow-sm">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
@@ -111,8 +129,14 @@ export default function DashboardPage() {
           </div>
           {subscriptionMessage && <p className="mt-4 text-sm text-sky-50">{subscriptionMessage}</p>}
         </div>
+        )}
 
         {/* Quick Actions */}
+        {loadingBookings ? (
+          <div className="mb-8">
+            <SkeletonQuickActions count={isPatient ? 4 : 2} />
+          </div>
+        ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           {isPatient && (
             <>
@@ -147,12 +171,13 @@ export default function DashboardPage() {
             </>
           )}
         </div>
+        )}
 
         {/* Bookings list */}
         <div>
           <h2 className="text-lg font-semibold text-gray-900 mb-4">{isPatient ? "My appointments" : "Patient requests"}</h2>
           {loadingBookings ? (
-            <div className="text-center py-8 text-gray-400">Loading…</div>
+            <SkeletonBookingList count={3} />
           ) : bookings.length === 0 ? (
             <div className="bg-white border border-gray-100 rounded-2xl p-8 text-center">
               <div className="text-4xl mb-3">📭</div>
