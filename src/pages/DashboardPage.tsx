@@ -156,6 +156,10 @@ export default function DashboardPage() {
                 <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center text-xl">🚑</div>
                 <span className="text-sm font-semibold text-red-600">Emergency</span><span className="text-xs text-red-400">Ambulance</span>
               </Link>
+              <Link to="/vitals" className="bg-white border border-emerald-100 rounded-2xl p-4 hover:shadow-sm transition-shadow flex flex-col gap-2">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-xl">❤️</div>
+                <span className="text-sm font-semibold text-emerald-600">My Vitals</span><span className="text-xs text-emerald-400">Record & track</span>
+              </Link>
             </>
           )}
           {isPro && (
@@ -168,6 +172,10 @@ export default function DashboardPage() {
                 <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center text-2xl font-bold text-green-600">{activeBookings.length}</div>
                 <span className="text-sm font-semibold text-gray-800">Active Chats</span><span className="text-xs text-gray-400">Ongoing sessions</span>
               </div>
+              <Link to="/vitals" className="bg-white border border-emerald-100 rounded-2xl p-4 hover:shadow-sm transition-shadow flex flex-col gap-2">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-xl">❤️</div>
+                <span className="text-sm font-semibold text-emerald-600">Patient Vitals</span><span className="text-xs text-emerald-400">Record & monitor</span>
+              </Link>
             </>
           )}
         </div>

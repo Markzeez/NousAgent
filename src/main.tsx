@@ -21,6 +21,7 @@ import PrivacyPage from "@/pages/PrivacyPage";
 import ForumPage from "@/pages/ForumPage";
 import ForumPostPage from "@/pages/ForumPostPage";
 import AdminPage from "@/pages/AdminPage";
+import VitalsPage from "@/pages/VitalsPage";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -49,6 +50,7 @@ function App() {
           <Route path="/video/:roomId" element={<ProtectedRoute><VideoCallPage /></ProtectedRoute>} />
           <Route path="/forum" element={<ProtectedRoute><ForumPage /></ProtectedRoute>} />
           <Route path="/forum/:id" element={<ProtectedRoute><ForumPostPage /></ProtectedRoute>} />
+          <Route path="/vitals" element={<ProtectedRoute><VitalsPage /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

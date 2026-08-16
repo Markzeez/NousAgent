@@ -3,6 +3,10 @@ export type BookingType = "CONSULTATION" | "HOME_VISIT" | "SAMPLE_COLLECTION" | 
 export type BookingStatus = "PENDING" | "ACCEPTED" | "DECLINED" | "COMPLETED" | "CANCELLED";
 export type AmbulanceStatus = "REQUESTED" | "DISPATCHED" | "EN_ROUTE" | "ARRIVED" | "COMPLETED";
 
+export type LevelOfConsciousness = "ALERT" | "CONFUSED" | "DROWSY" | "UNCONSCIOUS";
+
+export type BloodGlucoseUnit = "MG_DL" | "MMOL_L";
+
 export type PostCategory = "GENERAL" | "DRUG_REQUEST" | "MEDICAL_ADVICE" | "ANNOUNCEMENT";
 export type PostStatus = "OPEN" | "ANSWERED" | "CLOSED";
 
@@ -162,4 +166,92 @@ export interface AdminUserUpdate {
   is_available?: boolean;
   specialty?: string;
   license_number?: string;
+}
+
+// Vitals types
+export interface Vitals {
+  id: string;
+  patient_id: string;
+  recorded_by: string;
+  recorded_by_name: string;
+  recorded_by_role: string;
+  
+  // Core vitals
+  temperature?: number;              // °C
+  blood_pressure_systolic?: number;  // mmHg
+  blood_pressure_diastolic?: number; // mmHg
+  heart_rate?: number;               // BPM
+  respiratory_rate?: number;         // breaths/min
+  oxygen_saturation?: number;        // SpO2 %
+  
+  // Anthropometrics
+  weight?: number;                   // kg
+  height?: number;                   // cm
+  bmi?: number;                      // auto-calculated
+  
+  // Additional measurements
+  blood_glucose?: number;
+  blood_glucose_unit?: BloodGlucoseUnit;
+  pain_level?: number;               // 0-10
+  level_of_consciousness?: LevelOfConsciousness;
+  
+  // Notes
+  notes?: string;
+  
+  recorded_at: string;
+  created_at: string;
+  updated_at: string;
+  
+  patient?: User;
+}
+
+export interface VitalsCreateRequest {
+  patient_id: string;
+  temperature?: number;
+  blood_pressure_systolic?: number;
+  blood_pressure_diastolic?: number;
+  heart_rate?: number;
+  respiratory_rate?: number;
+  oxygen_saturation?: number;
+  weight?: number;
+  height?: number;
+  blood_glucose?: number;
+  blood_glucose_unit?: BloodGlucoseUnit;
+  pain_level?: number;
+  level_of_consciousness?: LevelOfConsciousness;
+  notes?: string;
+  recorded_at?: string;
+}
+
+export interface VitalsUpdateRequest {
+  temperature?: number;
+  blood_pressure_systolic?: number;
+  blood_pressure_diastolic?: number;
+  heart_rate?: number;
+  respiratory_rate?: number;
+  oxygen_saturation?: number;
+  weight?: number;
+  height?: number;
+  blood_glucose?: number;
+  blood_glucose_unit?: BloodGlucoseUnit;
+  pain_level?: number;
+  level_of_consciousness?: LevelOfConsciousness;
+  notes?: string;
+}
+
+export interface VitalsListQuery {
+  patient_id: string;
+  page?: number;
+  limit?: number;
+  sort_by?: string;
+  sort_order?: string;
+  date_from?: string;
+  date_to?: string;
+}
+
+export interface VitalsListResponse {
+  data: Vitals[];
+  total: number;
+  page: number;
+  limit: number;
 }

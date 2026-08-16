@@ -1,4 +1,4 @@
-import type { User, Post, Comment, Booking, Message, AmbulanceDispatch, PostListQuery, PaginatedResponse, AdminStats, AdminUserUpdate } from "@/types";
+import type { User, Post, Comment, Booking, Message, AmbulanceDispatch, PostListQuery, PaginatedResponse, AdminStats, AdminUserUpdate, Vitals, VitalsCreateRequest, VitalsUpdateRequest, VitalsListQuery, VitalsListResponse } from "@/types";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
 
@@ -280,7 +280,43 @@ export const adminApi = {
     }),
 };
 
-// Token management
+// Vitals API
+export const vitalsApi = {
+  create: (data: VitalsCreateRequest) =>
+    apiFetch<Vitals>("/vitals", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  get: (id: string) => apiFetch<Vitals>(`/vitals/${id}`),
+
+  update: (id: string, data: VitalsUpdateRequest) =>
+    apiFetch<Vitals>(`/vitals/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+
+  delete: (id: string) =>
+    apiFetch<void>(`/vitals/${id}`, {
+      method: "DELETE",
+    }),
+
+  list: (query: VitalsListQuery) => {
+    const searchParams = new URLSearchParams();
+    searchParams.append("patient_id", query.patient_id);
+    if (query.page) searchParams.append("page", String(query.page));
+    if (query.limit) searchParams.append("limit", String(query.limit));
+    if (query.sort_by) searchParams.append("sort_by", query.sort_by);
+    if (query.sort_order) searchParams.append("sort_order", query.sort_order);
+    if (query.date_from) searchParams.append("date_from", query.date_from);
+    if (query.date_to) searchParams.append("date_to", query.date_to);
+    return apiFetch<VitalsListResponse>(`/vitals?${searchParams.toString()}`);
+  },
+
+  getLatest: (patientId: string) =>
+    apiFetch<Vitals | null>(`/vitals/latest?patient_id=${patientId}`),
+};
+
 export const tokenManager = {
   getToken,
   setToken,
