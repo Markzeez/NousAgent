@@ -255,3 +255,197 @@ export interface VitalsListResponse {
   page: number;
   limit: number;
 }
+
+// ========== Medical Records (Notes / Reports) ==========
+export type RecordType =
+  | "CONSULTATION_NOTE"
+  | "DIAGNOSIS"
+  | "PROGRESS_NOTE"
+  | "DISCHARGE_SUMMARY"
+  | "REFERRAL"
+  | "GENERAL";
+
+export type RecordStatus = "DRAFT" | "FINALIZED";
+
+export interface MedicalRecord {
+  id: string;
+  patient_id: string;
+  author_id: string;
+  author_name: string;
+  author_role: string;
+  type: RecordType;
+  title: string;
+  content: string;
+  diagnosis?: string;
+  booking_id?: string;
+  status: RecordStatus;
+  shared_with: string[];
+  created_at: string;
+  updated_at: string;
+  patient?: User;
+  author?: User;
+}
+
+export interface MedicalRecordCreateRequest {
+  patient_id: string;
+  type: RecordType;
+  title: string;
+  content: string;
+  diagnosis?: string;
+  booking_id?: string;
+  status?: RecordStatus;
+}
+
+export interface MedicalRecordUpdateRequest {
+  title?: string;
+  content?: string;
+  diagnosis?: string;
+  status?: RecordStatus;
+}
+
+export interface MedicalRecordListQuery {
+  patient_id?: string;
+  author_id?: string;
+  type?: string;
+  status?: string;
+  page?: number;
+  limit?: number;
+  sort_by?: string;
+  sort_order?: string;
+}
+
+export interface MedicalRecordListResponse {
+  data: MedicalRecord[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+// ========== Lab Orders (Doctor -> Lab Scientist -> Doctor) ==========
+export type LabOrderStatus = "REQUESTED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+export type LabOrderPriority = "ROUTINE" | "URGENT" | "STAT";
+export type LabResultFlag = "NORMAL" | "LOW" | "HIGH" | "CRITICAL";
+
+export interface LabResultItem {
+  name: string;
+  value: string;
+  unit?: string;
+  reference_range?: string;
+  flag?: LabResultFlag;
+}
+
+export interface LabOrder {
+  id: string;
+  patient_id: string;
+  doctor_id: string;
+  doctor_name: string;
+  lab_scientist_id?: string;
+  lab_scientist_name?: string;
+  test_names: string[];
+  priority: LabOrderPriority;
+  clinical_notes?: string;
+  status: LabOrderStatus;
+  result_summary?: string;
+  result_items?: LabResultItem[];
+  result_file_url?: string;
+  shared_with_doctor_at?: string;
+  requested_at: string;
+  completed_at?: string;
+  created_at: string;
+  updated_at: string;
+  patient?: User;
+  doctor?: User;
+  lab_scientist?: User;
+}
+
+export interface LabOrderCreateRequest {
+  patient_id: string;
+  test_names: string[];
+  priority?: LabOrderPriority;
+  clinical_notes?: string;
+}
+
+export interface LabOrderResultRequest {
+  result_summary: string;
+  result_items?: LabResultItem[];
+  result_file_url?: string;
+}
+
+export interface LabOrderListQuery {
+  patient_id?: string;
+  doctor_id?: string;
+  lab_scientist_id?: string;
+  status?: string;
+  page?: number;
+  limit?: number;
+  sort_by?: string;
+  sort_order?: string;
+}
+
+export interface LabOrderListResponse {
+  data: LabOrder[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+// ========== Prescriptions (Doctor -> Pharmacist) ==========
+export type PrescriptionStatus = "PENDING" | "PROCESSING" | "DISPENSED" | "CANCELLED";
+
+export interface PrescriptionItem {
+  drug_name: string;
+  dosage?: string;
+  frequency?: string;
+  duration?: string;
+  quantity?: string;
+  instructions?: string;
+}
+
+export interface Prescription {
+  id: string;
+  patient_id: string;
+  doctor_id: string;
+  doctor_name: string;
+  pharmacist_id?: string;
+  pharmacist_name?: string;
+  medications: PrescriptionItem[];
+  diagnosis?: string;
+  notes?: string;
+  status: PrescriptionStatus;
+  dispensed_at?: string;
+  dispense_notes?: string;
+  created_at: string;
+  updated_at: string;
+  patient?: User;
+  doctor?: User;
+  pharmacist?: User;
+}
+
+export interface PrescriptionCreateRequest {
+  patient_id: string;
+  medications: PrescriptionItem[];
+  diagnosis?: string;
+  notes?: string;
+}
+
+export interface PrescriptionDispenseRequest {
+  dispense_notes?: string;
+}
+
+export interface PrescriptionListQuery {
+  patient_id?: string;
+  doctor_id?: string;
+  pharmacist_id?: string;
+  status?: string;
+  page?: number;
+  limit?: number;
+  sort_by?: string;
+  sort_order?: string;
+}
+
+export interface PrescriptionListResponse {
+  data: Prescription[];
+  total: number;
+  page: number;
+  limit: number;
+}

@@ -40,14 +40,14 @@ export default function ChatPage() {
   useEffect(() => {
     if (!user || !roomId) return;
 
-    get<Message[]>(`/api/chat/${roomId}`)
+    get<Message[]>(`/chat/${roomId}`)
       .then((msgs) => {
         if (msgs) setMessages(msgs);
         setLoading(false);
       })
       .catch(() => setLoading(false));
 
-    get<any[]>("/api/booking")
+    get<any[]>("/booking")
       .then((bookings) => {
         const b = bookings.find((bk: any) => bk.room_id === roomId);
         if (b) setRoomInfo(b);

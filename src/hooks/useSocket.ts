@@ -14,9 +14,14 @@ function getOrCreateWS(token: string): WebSocket {
     return wsInstance;
   }
 
-  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-  const host = window.location.host;
-  wsInstance = new WebSocket(`${protocol}//${host}/ws?token=${token}`);
+  // Derive WS URL from VITE_API_URL so it targets the backend, not the dev server.
+  // e.g. http://localhost:8080/api -> ws://localhost:8080/ws
+  const apiBase = import.meta.env.VITE_API_URL as string || "http://localhost:8080/api";
+  const wsBase = apiBase
+    .replace(/^http:/, "ws:")
+    .replace(/^https:/, "wss:")
+    .replace(/\/api\/?$/, "");
+  wsInstance = new WebSocket(`${wsBase}/ws?token=${token}`);
 
   wsInstance.onmessage = (evt) => {
     try {

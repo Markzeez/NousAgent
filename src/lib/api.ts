@@ -323,3 +323,138 @@ export const tokenManager = {
   clearToken,
   isAuthenticated: () => !!getToken(),
 };
+
+import type { MedicalRecord, MedicalRecordCreateRequest, MedicalRecordUpdateRequest, MedicalRecordListQuery, MedicalRecordListResponse, LabOrder, LabOrderCreateRequest, LabOrderResultRequest, LabOrderListQuery, LabOrderListResponse, Prescription, PrescriptionCreateRequest, PrescriptionDispenseRequest, PrescriptionListQuery, PrescriptionListResponse} from "@/types"
+function buildQuery(params: Record<string, string | number | undefined>): string {
+  const searchParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      searchParams.append(key, String(value));
+    }
+  });
+  return searchParams.toString();
+}
+
+// Medical Records API (Notes / Reports)
+export const medicalRecordsApi = {
+  create: (data: MedicalRecordCreateRequest) =>
+    apiFetch<MedicalRecord>("/medical-records", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  get: (id: string) => apiFetch<MedicalRecord>(`/medical-records/${id}`),
+
+  update: (id: string, data: MedicalRecordUpdateRequest) =>
+    apiFetch<MedicalRecord>(`/medical-records/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+
+  delete: (id: string) =>
+    apiFetch<void>(`/medical-records/${id}`, {
+      method: "DELETE",
+    }),
+
+  share: (id: string, userId: string) =>
+    apiFetch<MedicalRecord>(`/medical-records/${id}/share`, {
+      method: "POST",
+      body: JSON.stringify({ user_id: userId }),
+    }),
+
+  list: (query: MedicalRecordListQuery = {}) =>
+    apiFetch<MedicalRecordListResponse>(
+      `/medical-records?${buildQuery({
+        patient_id: query.patient_id,
+        author_id: query.author_id,
+        type: query.type,
+        status: query.status,
+        page: query.page,
+        limit: query.limit,
+        sort_by: query.sort_by,
+        sort_order: query.sort_order,
+      })}`
+    ),
+};
+
+// Lab Orders API (Doctor -> Lab Scientist -> Doctor)
+export const labOrdersApi = {
+  create: (data: LabOrderCreateRequest) =>
+    apiFetch<LabOrder>("/lab-orders", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  get: (id: string) => apiFetch<LabOrder>(`/lab-orders/${id}`),
+
+  claim: (id: string) =>
+    apiFetch<LabOrder>(`/lab-orders/${id}/claim`, {
+      method: "PATCH",
+    }),
+
+  submitResult: (id: string, data: LabOrderResultRequest) =>
+    apiFetch<LabOrder>(`/lab-orders/${id}/result`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+
+  cancel: (id: string) =>
+    apiFetch<LabOrder>(`/lab-orders/${id}/cancel`, {
+      method: "PATCH",
+    }),
+
+  list: (query: LabOrderListQuery = {}) =>
+    apiFetch<LabOrderListResponse>(
+      `/lab-orders?${buildQuery({
+        patient_id: query.patient_id,
+        doctor_id: query.doctor_id,
+        lab_scientist_id: query.lab_scientist_id,
+        status: query.status,
+        page: query.page,
+        limit: query.limit,
+        sort_by: query.sort_by,
+        sort_order: query.sort_order,
+      })}`
+    ),
+};
+
+// Prescriptions API (Doctor -> Pharmacist)
+export const prescriptionsApi = {
+  create: (data: PrescriptionCreateRequest) =>
+    apiFetch<Prescription>("/prescriptions", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  get: (id: string) => apiFetch<Prescription>(`/prescriptions/${id}`),
+
+  claim: (id: string) =>
+    apiFetch<Prescription>(`/prescriptions/${id}/claim`, {
+      method: "PATCH",
+    }),
+
+  dispense: (id: string, data: PrescriptionDispenseRequest = {}) =>
+    apiFetch<Prescription>(`/prescriptions/${id}/dispense`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+
+  cancel: (id: string) =>
+    apiFetch<Prescription>(`/prescriptions/${id}/cancel`, {
+      method: "PATCH",
+    }),
+
+  list: (query: PrescriptionListQuery = {}) =>
+    apiFetch<PrescriptionListResponse>(
+      `/prescriptions?${buildQuery({
+        patient_id: query.patient_id,
+        doctor_id: query.doctor_id,
+        pharmacist_id: query.pharmacist_id,
+        status: query.status,
+        page: query.page,
+        limit: query.limit,
+        sort_by: query.sort_by,
+        sort_order: query.sort_order,
+      })}`
+    ),
+};

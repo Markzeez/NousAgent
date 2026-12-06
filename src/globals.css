@@ -37,6 +37,28 @@ svg { display: block; }
 }
 .pulse-btn { animation: pulse-red 2s infinite; }
 
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+/* 1. Overall scrollbar width/height */
+.custom-scroll::-webkit-scrollbar {
+  width: 8px;  /* Vertical scrollbar width */
+  height: 10px; /* Horizontal scrollbar height */
+}
+
+/* 2. Background track */
+.custom-scroll::-webkit-scrollbar-track {
+  background: #1c52be;
+  border-radius: 8px;
+}
+
+/* 3. Draggable handle (thumb) */
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: #9ca3af;
+  border-radius: 8px;
+  /* Creates a "floating" padding effect around the thumb */
+  border: 2px solid #f3f4f6; 
+}
+
+/* 4. Handle on hover */
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: #4b5563;
+}

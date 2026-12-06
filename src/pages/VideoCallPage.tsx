@@ -358,7 +358,7 @@ export default function VideoCallPage() {
   // Load room info for display
   useEffect(() => {
     if (!user || !roomId) return;
-    get<any[]>("/api/booking")
+    get<any[]>("/booking")
       .then((bookings) => {
         const b = bookings.find((bk: any) => bk.room_id === roomId);
         if (b) setRoomInfo(b);
