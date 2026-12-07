@@ -1,6 +1,12 @@
+import axios, { type AxiosRequestConfig } from "axios";
 import type { User, Post, Comment, Booking, Message, AmbulanceDispatch, PostListQuery, PaginatedResponse, AdminStats, AdminUserUpdate, Vitals, VitalsCreateRequest, VitalsUpdateRequest, VitalsListQuery, VitalsListResponse } from "@/types";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
+
+export const apiClient = axios.create({
+  baseURL: API_BASE,
+  headers: { "Content-Type": "application/json" },
+});
 
 function getToken(): string | null {
   return localStorage.getItem("auth_token");
@@ -15,43 +21,51 @@ function clearToken(): void {
   localStorage.removeItem("auth_user");
 }
 
+apiClient.interceptors.request.use((config) => {
+  const token = getToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      clearToken();
+      if (window.location.pathname !== "/auth/login") {
+        window.location.assign("/auth/login");
+      }
+    }
+    return Promise.reject(error);
+  },
+);
+
 export async function apiFetch<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const token = getToken();
-
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...(options.headers as Record<string, string>),
+  const config: AxiosRequestConfig = {
+    url: path,
+    method: options.method,
+    data: options.body,
+    headers: options.headers as AxiosRequestConfig["headers"],
+    signal: options.signal ?? undefined,
   };
 
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
+  try {
+    const response = await apiClient.request<T>(config);
+    return response.status === 204 ? ({} as T) : response.data;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      const responseData = error.response?.data as
+        | { error?: string; message?: string }
+        | undefined;
+      throw new Error(responseData?.error || responseData?.message || error.message || "Request failed");
+    }
+    throw error;
   }
-
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-  });
-
-  if (res.status === 401) {
-    // Token expired or invalid
-    clearToken();
-    window.location.href = "/login";
-    throw new Error("Unauthorized");
-  }
-
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({ error: "Request failed" }));
-    throw new Error(error.error || "Request failed");
-  }
-
-  if (res.status === 204) {
-    return {} as T;
-  }
-
-  return res.json();
 }
 
 // Auth API

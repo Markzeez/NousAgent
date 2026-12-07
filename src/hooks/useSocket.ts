@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/auth";
 
 interface WSMessage {
@@ -7,11 +7,35 @@ interface WSMessage {
 }
 
 let wsInstance: WebSocket | null = null;
+let wsToken: string | null = null;
+let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Map<string, Set<(data: any) => void>>();
 
+function disconnectWS(): void {
+  if (reconnectTimeout !== null) {
+    clearTimeout(reconnectTimeout);
+    reconnectTimeout = null;
+  }
+
+  const socket = wsInstance;
+  wsInstance = null;
+  wsToken = null;
+  if (socket && socket.readyState < WebSocket.CLOSING) {
+    socket.close();
+  }
+}
+
 function getOrCreateWS(token: string): WebSocket {
-  if (wsInstance && wsInstance.readyState <= WebSocket.OPEN) {
+  if (wsInstance && wsToken === token && wsInstance.readyState <= WebSocket.OPEN) {
     return wsInstance;
+  }
+
+  if (wsToken !== token) {
+    disconnectWS();
+  }
+  if (reconnectTimeout !== null) {
+    clearTimeout(reconnectTimeout);
+    reconnectTimeout = null;
   }
 
   // Derive WS URL from VITE_API_URL so it targets the backend, not the dev server.
@@ -21,9 +45,11 @@ function getOrCreateWS(token: string): WebSocket {
     .replace(/^http:/, "ws:")
     .replace(/^https:/, "wss:")
     .replace(/\/api\/?$/, "");
-  wsInstance = new WebSocket(`${wsBase}/ws?token=${token}`);
+  const socket = new WebSocket(`${wsBase}/ws?${new URLSearchParams({ token })}`);
+  wsInstance = socket;
+  wsToken = token;
 
-  wsInstance.onmessage = (evt) => {
+  socket.onmessage = (evt) => {
     try {
       const msg: WSMessage = JSON.parse(evt.data);
       const handlers = listeners.get(msg.event);
@@ -33,28 +59,32 @@ function getOrCreateWS(token: string): WebSocket {
     } catch { /* ignore parse errors */ }
   };
 
-  wsInstance.onclose = () => {
+  socket.onclose = () => {
+    if (wsInstance !== socket) return;
     wsInstance = null;
-    setTimeout(() => {
-      if (token) getOrCreateWS(token);
+    reconnectTimeout = setTimeout(() => {
+      reconnectTimeout = null;
+      if (wsToken === token) getOrCreateWS(token);
     }, 2000);
   };
 
-  return wsInstance;
+  return socket;
 }
 
 export function useSocket() {
   const { token } = useAuth();
-  const wsRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
-    if (!token) return;
-    wsRef.current = getOrCreateWS(token);
+    if (token) {
+      getOrCreateWS(token);
+    } else {
+      disconnectWS();
+    }
   }, [token]);
 
   const emit = useCallback(<T,>(event: string, data: T) => {
-    if (wsRef.current?.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ event, data }));
+    if (wsInstance?.readyState === WebSocket.OPEN) {
+      wsInstance.send(JSON.stringify({ event, data }));
     }
   }, []);
 

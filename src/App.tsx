@@ -18,6 +18,7 @@ import PrivacyPage from '@/pages/PrivacyPage';
 import ForumPage from '@/pages/ForumPage';
 import ForumPostPage from '@/pages/ForumPostPage';
 import AdminPage from '@/pages/AdminPage';
+import UserList from '@/pages/UserList';
 import VitalsPage from '@/pages/VitalsPage';
 import MedicalRecordsPage from '@/pages/MedicalRecordsPage';
 import LabOrdersPage from '@/pages/LabOrdersPage';
@@ -57,8 +58,8 @@ export default function App() {
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
           <Route path="/booking" element={<ProtectedRoute><BookingPage /></ProtectedRoute>} />
           <Route path="/ambulance" element={<ProtectedRoute><AmbulancePage /></ProtectedRoute>} />
-          {/* <Route path="/chat/:roomId" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} /> */}
-          <Route path="/chat/:roomId" element={<ChatPage/>} />
+          <Route path="/chat/:roomId" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
+          
           <Route path="/video/:roomId" element={<ProtectedRoute><VideoCallPage /></ProtectedRoute>} />
           <Route path="/forum" element={<ProtectedRoute><ForumPage /></ProtectedRoute>} />
           <Route path="/forum/:id" element={<ProtectedRoute><ForumPostPage /></ProtectedRoute>} />
@@ -67,6 +68,7 @@ export default function App() {
           <Route path="/lab-orders" element={<ProtectedRoute><LabOrdersPage /></ProtectedRoute>} />
           <Route path="/prescriptions" element={<ProtectedRoute><PrescriptionsPage /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
+          <Route path="/admin/users" element={<ProtectedRoute><UserList /></ProtectedRoute>} />
 
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

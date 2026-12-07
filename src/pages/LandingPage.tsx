@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Footer from "../components/Footer";
 
 /* -------------------------------------------------------------------------- */
 /*  Assets – drop your files in /public/images (or import them from src/assets) */
@@ -180,7 +181,7 @@ function ServiceCard({ title, description, icon }: { title: string; description:
 /* -------------------------------------------------------------------------- */
 export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-white text-indigo-950">
+    <main className="min-h-screen bg-blue-50 text-indigo-950">
       <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6">
         <Navbar />
         <Hero />
@@ -219,6 +220,7 @@ export default function LandingPage() {
           </div>
         </section>
       </div>
+      <Footer />
     </main>
   );
 }
