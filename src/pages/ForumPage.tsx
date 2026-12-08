@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import { useAuth } from "@/lib/auth";
 import { forumApi } from "@/lib/api";
 import type { Post, PostCategory, PostListQuery } from "@/types";
 import { formatDistanceToNow } from "date-fns";
@@ -21,12 +20,11 @@ const STATUS_BADGES: Record<string, string> = {
 
 export default function ForumPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [filters, setFilters] = useState<PostListQuery>({ category: "", page: 1, limit: 20 });
+  const [filters, setFilters] = useState<PostListQuery>({ page: 1, limit: 20 });
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [form, setForm] = useState({ title: "", content: "", category: "GENERAL" as PostCategory, tags: "", drug_name: "" });
@@ -70,7 +68,7 @@ export default function ForumPage() {
     }
   }
 
-  function handleCategoryChange(cat: PostCategory) {
+  function handleCategoryChange(cat?: PostCategory) {
     setFilters(prev => ({ ...prev, category: cat }));
     setPage(1);
   }
@@ -98,7 +96,7 @@ export default function ForumPage() {
         {/* Category Filter */}
         <div className="flex flex-wrap gap-2 mb-6">
           <button
-            onClick={() => handleCategoryChange(undefined as any)}
+            onClick={() => handleCategoryChange()}
             className={`px-4 py-2 rounded-xl font-medium transition-colors ${filters.category ? "bg-gray-100 text-gray-600" : "bg-sky-500 text-white"}`}
           >
             All
@@ -170,7 +168,7 @@ export default function ForumPage() {
                       <span>{post.reply_count} replies</span>
                     </div>
 
-                    {post.tags.length > 0 && (
+                    {post.tags?.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-3">
                         {post.tags.map((tag) => (
                           <span key={tag} className="px-2 py-1 rounded-full bg-gray-100 text-gray-600 text-xs">

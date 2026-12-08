@@ -10,7 +10,7 @@ export const mockUsers: User[] = [
   {
     id: "usr_001",
     name: "Dr. Sarah Mitchell",
-    email: "sarah.mitchell@medconnect.com",
+    email: "sarah.mitchell@NousAgent.com",
     role: "DOCTOR",
     phone: "+1 555 0101",
     address: "123 Medical Plaza, Suite 400, San Francisco, CA 94102",
@@ -27,7 +27,7 @@ export const mockUsers: User[] = [
   {
     id: "usr_002",
     name: "Dr. James Chen",
-    email: "james.chen@medconnect.com",
+    email: "james.chen@NousAgent.com",
     role: "DOCTOR",
     phone: "+1 555 0102",
     address: "456 Health Center Dr, Los Angeles, CA 90012",
@@ -44,7 +44,7 @@ export const mockUsers: User[] = [
   {
     id: "usr_003",
     name: "Dr. Emily Rodriguez",
-    email: "emily.rodriguez@medconnect.com",
+    email: "emily.rodriguez@NousAgent.com",
     role: "DOCTOR",
     phone: "+1 555 0103",
     address: "789 Wellness Ave, Chicago, IL 60601",
@@ -154,10 +154,10 @@ export const mockUsers: User[] = [
   {
     id: "usr_010",
     name: "Admin User",
-    email: "admin@medconnect.com",
+    email: "admin@NousAgent.com",
     role: "ADMIN",
     phone: "+1 555 0001",
-    address: "MedConnect HQ, San Francisco, CA 94105",
+    address: "NousAgent HQ, San Francisco, CA 94105",
     latitude: 37.7749,
     longitude: -122.4194,
     is_verified: true,

@@ -16,9 +16,9 @@ const SECTIONS: Section[] = [
     content: (
       <>
         <p>
-          Your privacy is important to us at <strong>MedConnect</strong>. This Privacy Policy explains
+          Your privacy is important to us at <strong>NousAgent</strong>. This Privacy Policy explains
           what personal data we collect, why we collect it, how we use it, and the rights and choices you
-          have over your data when you use the MedConnect platform ("Service").
+          have over your data when you use the NousAgent platform ("Service").
         </p>
         <p>
           By using the Service, you agree to the collection, use, and disclosure of information in
@@ -90,7 +90,7 @@ const SECTIONS: Section[] = [
           </div>
           <div className="flex gap-2.5">
             <span className="shrink-0 w-5 h-5 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-xs font-bold">4</span>
-            <div><strong>Legal and regulatory:</strong> When we are required by subpoena, court order, or applicable law, or to protect the rights, safety, or integrity of MedConnect, its users, or the public.</div>
+            <div><strong>Legal and regulatory:</strong> When we are required by subpoena, court order, or applicable law, or to protect the rights, safety, or integrity of NousAgent, its users, or the public.</div>
           </div>
           <div className="flex gap-2.5">
             <span className="shrink-0 w-5 h-5 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-xs font-bold">5</span>
@@ -114,7 +114,7 @@ const SECTIONS: Section[] = [
           <li>All data in transit is encrypted via TLS 1.2+ (HTTPS / WSS).</li>
           <li>Passwords are stored salted and hashed using bcrypt-class algorithms.</li>
           <li>Database storage is encrypted at rest on managed cloud infrastructure.</li>
-          <li>Voice and video calls are peer-to-peer WebRTC with SRTP encryption; MedConnect servers cannot decode call audio or video.</li>
+          <li>Voice and video calls are peer-to-peer WebRTC with SRTP encryption; NousAgent servers cannot decode call audio or video.</li>
           <li>Access to production data is role-based, audited, and restricted to personnel who need it.</li>
         </ul>
         <p className="mt-2 text-sm text-slate-500 italic">
@@ -161,7 +161,7 @@ const SECTIONS: Section[] = [
         </div>
         <p>
           To exercise any of these rights, email{" "}
-          <a href="mailto:privacy@medconnect.app" className="text-sky-600 hover:underline font-medium">privacy@medconnect.app</a>.
+          <a href="mailto:privacy@NousAgent.app" className="text-sky-600 hover:underline font-medium">privacy@NousAgent.app</a>.
           We respond to verifiable requests within 30 calendar days.
         </p>
       </div>
@@ -175,12 +175,12 @@ const SECTIONS: Section[] = [
       <div className="space-y-2.5">
         <p>
           Some of the information you share in consultation rooms (symptoms, test results, medical
-          history, diagnoses) may constitute sensitive health data. MedConnect treats all such
+          history, diagnoses) may constitute sensitive health data. NousAgent treats all such
           information with heightened safeguards:
         </p>
         <ul className="list-disc pl-6 space-y-1.5">
-          <li>Health information in chat rooms is never used by MedConnect for advertising or profiling.</li>
-          <li>Access to individual consultation content is restricted to the matched participants; MedConnect support staff do not review chat content unless expressly invited to resolve a specific dispute or abuse report.</li>
+          <li>Health information in chat rooms is never used by NousAgent for advertising or profiling.</li>
+          <li>Access to individual consultation content is restricted to the matched participants; NousAgent support staff do not review chat content unless expressly invited to resolve a specific dispute or abuse report.</li>
           <li>You may request export or permanent deletion of any consultation record under your rights in Section 7, subject to mandatory retention laws.</li>
         </ul>
       </div>
@@ -195,7 +195,7 @@ const SECTIONS: Section[] = [
         The Service is not directed to, and is not intended for use by, children under the age of 18
         ("Minors"). We do not knowingly collect personal information directly from Minors. If you are a
         parent or legal guardian and believe that your child has provided personal information on the
-        Service without your consent, please contact us at privacy@medconnect.app. We will take steps to
+        Service without your consent, please contact us at privacy@NousAgent.app. We will take steps to
         delete that information and close the account. Minors may use the Service only through a
         registered parent or guardian account.
       </p>
@@ -247,7 +247,7 @@ const SECTIONS: Section[] = [
     icon: <Globe className="w-4 h-4" />,
     content: (
       <p>
-        MedConnect operates primarily from Nigeria and uses cloud infrastructure with data centers in
+        NousAgent operates primarily from Nigeria and uses cloud infrastructure with data centers in
         multiple regions. By using the Service, you consent to the transfer, processing, and storage of
         your data outside your country of residence, including in jurisdictions whose data-protection laws
         may differ from your own. Whenever we transfer your personal data internationally, we ensure
@@ -266,9 +266,9 @@ const SECTIONS: Section[] = [
           your data should be directed to our Data Protection / Privacy Officer at:
         </p>
         <ul className="space-y-1 mt-2">
-          <li>📧 Privacy Email: <a href="mailto:privacy@medconnect.app" className="text-sky-600 hover:underline">privacy@medconnect.app</a></li>
-          <li>📧 General Support: <a href="mailto:support@medconnect.app" className="text-sky-600 hover:underline">support@medconnect.app</a></li>
-          <li>🏢 Address: MedConnect HQ, 12 Healthcare Way, Victoria Island, Lagos, Nigeria</li>
+          <li>📧 Privacy Email: <a href="mailto:privacy@NousAgent.app" className="text-sky-600 hover:underline">privacy@NousAgent.app</a></li>
+          <li>📧 General Support: <a href="mailto:support@NousAgent.app" className="text-sky-600 hover:underline">support@NousAgent.app</a></li>
+          <li>🏢 Address: NousAgent HQ, 12 Healthcare Way, Victoria Island, Lagos, Nigeria</li>
         </ul>
         <p className="mt-4 text-xs text-slate-500">Last updated: August 8, 2026</p>
       </>
@@ -283,7 +283,7 @@ export default function PrivacyPage() {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 h-14">
           <Link to="/" className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500 text-white text-sm font-bold">+</div>
-            <span className="font-bold text-slate-900">MedConnect</span>
+            <span className="font-bold text-slate-900">NousAgent</span>
           </Link>
           <Link to="/dashboard" className="text-sm font-medium text-slate-600 hover:text-sky-600">
             Back to dashboard →
@@ -302,7 +302,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
-            How MedConnect collects, uses, and protects your data. Your medical information stays private
+            How NousAgent collects, uses, and protects your data. Your medical information stays private
             and is never sold or shared for advertising.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 justify-center">
@@ -362,7 +362,7 @@ export default function PrivacyPage() {
 
       <footer className="border-t border-slate-200 bg-white py-6">
         <div className="mx-auto max-w-5xl px-4 flex flex-col md:flex-row items-center justify-between gap-3 text-sm text-slate-500">
-          <p>© 2026 MedConnect. All rights reserved.</p>
+          <p>© 2026 NousAgent. All rights reserved.</p>
           <div className="flex items-center gap-5">
             <Link to="/faq" className="hover:text-sky-600">FAQ</Link>
             <Link to="/terms" className="hover:text-sky-600">Terms</Link>

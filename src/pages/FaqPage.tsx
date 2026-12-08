@@ -13,13 +13,13 @@ const FAQS: FaqItem[] = [
   {
     category: "General",
     icon: <MessageCircle className="w-4 h-4" />,
-    q: "What is MedConnect?",
-    a: "MedConnect is a telehealth platform that connects patients with licensed doctors, nurses, pharmacists, and lab scientists instantly. You can get consultations, request home visits, order lab sample collections, get prescription reviews, and request ambulance dispatch — all from one app.",
+    q: "What is NousAgent?",
+    a: "NousAgent is a telehealth platform that connects patients with licensed doctors, nurses, pharmacists, and lab scientists instantly. You can get consultations, request home visits, order lab sample collections, get prescription reviews, and request ambulance dispatch — all from one app.",
   },
   {
     category: "General",
     icon: <Shield className="w-4 h-4" />,
-    q: "Is MedConnect safe and secure?",
+    q: "Is NousAgent safe and secure?",
     a: "Yes. All consultations are private and comply with patient privacy standards. Video calls use peer-to-peer encryption (WebRTC), messages are stored securely, and your health data is never shared with third parties without your explicit consent. All medical professionals on the platform are verified and licensed.",
   },
   {
@@ -80,7 +80,7 @@ const FAQS: FaqItem[] = [
     category: "Payments & Subscriptions",
     icon: <CreditCard className="w-4 h-4" />,
     q: "How does pricing and subscription work?",
-    a: "MedConnect offers several monthly/yearly subscription plans on your dashboard, each with different consultation limits and response-time guarantees. Choose the plan that fits your needs — you can upgrade or downgrade at any time. Emergency ambulance dispatches are billed separately by the provider on arrival.",
+    a: "NousAgent offers several monthly/yearly subscription plans on your dashboard, each with different consultation limits and response-time guarantees. Choose the plan that fits your needs — you can upgrade or downgrade at any time. Emergency ambulance dispatches are billed separately by the provider on arrival.",
   },
   {
     category: "Payments & Subscriptions",
@@ -98,7 +98,7 @@ const FAQS: FaqItem[] = [
     category: "Account",
     icon: <MessageCircle className="w-4 h-4" />,
     q: "How do I delete my account or get a copy of my data?",
-    a: "Send a request through the chat or email support@medconnect.app. You have the right to export all your consultation history and messages, or to permanently delete your account and associated data under applicable privacy laws. Requests are processed within 7 business days.",
+    a: "Send a request through the chat or email support@NousAgent.app. You have the right to export all your consultation history and messages, or to permanently delete your account and associated data under applicable privacy laws. Requests are processed within 7 business days.",
   },
 ];
 
@@ -123,7 +123,7 @@ export default function FaqPage() {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 h-14">
           <Link to="/" className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500 text-white text-sm font-bold">+</div>
-            <span className="font-bold text-slate-900">MedConnect</span>
+            <span className="font-bold text-slate-900">NousAgent</span>
           </Link>
           <Link to="/dashboard" className="text-sm font-medium text-slate-600 hover:text-sky-600">
             Back to dashboard →
@@ -142,7 +142,7 @@ export default function FaqPage() {
             Frequently asked questions
           </h1>
           <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
-            Find answers to the most common questions about using MedConnect. If you can't find what you're looking for, our support team is here to help.
+            Find answers to the most common questions about using NousAgent. If you can't find what you're looking for, our support team is here to help.
           </p>
 
           <div className="mt-8 max-w-xl mx-auto">
@@ -241,7 +241,7 @@ export default function FaqPage() {
             <Link to="/dashboard" className="rounded-full bg-white text-sky-700 px-6 py-2.5 text-sm font-semibold hover:bg-sky-50 transition-colors">
               Go to dashboard
             </Link>
-            <a href="mailto:support@medconnect.app" className="rounded-full bg-white/15 backdrop-blur border border-white/20 text-white px-6 py-2.5 text-sm font-semibold hover:bg-white/25 transition-colors">
+            <a href="mailto:support@NousAgent.app" className="rounded-full bg-white/15 backdrop-blur border border-white/20 text-white px-6 py-2.5 text-sm font-semibold hover:bg-white/25 transition-colors">
               Email support
             </a>
           </div>
@@ -250,7 +250,7 @@ export default function FaqPage() {
 
       <footer className="border-t border-slate-200 bg-white py-6">
         <div className="mx-auto max-w-5xl px-4 flex flex-col md:flex-row items-center justify-between gap-3 text-sm text-slate-500">
-          <p>© 2026 MedConnect. All rights reserved.</p>
+          <p>© 2026 NousAgent. All rights reserved.</p>
           <div className="flex items-center gap-5">
             <Link to="/faq" className="hover:text-sky-600">FAQ</Link>
             <Link to="/terms" className="hover:text-sky-600">Terms</Link>

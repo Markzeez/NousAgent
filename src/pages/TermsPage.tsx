@@ -16,14 +16,14 @@ const SECTIONS: Section[] = [
     content: (
       <>
         <p>
-          Welcome to <strong>MedConnect</strong>. These Terms and Conditions ("Terms") govern your access
-          to and use of the MedConnect web application, mobile applications, and related services (the
+          Welcome to <strong>NousAgent</strong>. These Terms and Conditions ("Terms") govern your access
+          to and use of the NousAgent web application, mobile applications, and related services (the
           "Service"). By creating an account, registering, or using the Service in any manner, you agree
           to be bound by these Terms. If you do not agree to all of these Terms, you may not use the
           Service.
         </p>
         <p>
-          MedConnect reserves the right to update or modify these Terms at any time without prior notice.
+          NousAgent reserves the right to update or modify these Terms at any time without prior notice.
           Your continued use of the Service after any changes constitutes acceptance of the updated Terms.
         </p>
       </>
@@ -35,7 +35,7 @@ const SECTIONS: Section[] = [
     icon: <FileText className="w-4 h-4" />,
     content: (
       <>
-        <p>MedConnect is a digital health platform that connects patients with licensed healthcare professionals. The Service includes, but is not limited to:</p>
+        <p>NousAgent is a digital health platform that connects patients with licensed healthcare professionals. The Service includes, but is not limited to:</p>
         <ul className="list-disc pl-6 space-y-1.5">
           <li>Text, voice, and video consultations with doctors, nurses, pharmacists, and lab scientists.</li>
           <li>Home-visit requests by nurses and doctors.</li>
@@ -46,7 +46,7 @@ const SECTIONS: Section[] = [
         </ul>
         <p>
           The Service is provided for informational purposes and as a conduit between patients and
-          independent healthcare providers. MedConnect does not itself practice medicine, issue
+          independent healthcare providers. NousAgent does not itself practice medicine, issue
           diagnoses, or write prescriptions.
         </p>
       </>
@@ -63,10 +63,10 @@ const SECTIONS: Section[] = [
         <ul className="list-disc pl-6 space-y-1.5">
           <li>Provide accurate, current, and complete registration information.</li>
           <li>Maintain the security of your password and account credentials.</li>
-          <li>Promptly notify MedConnect of any unauthorized account use.</li>
+          <li>Promptly notify NousAgent of any unauthorized account use.</li>
           <li>Not impersonate another person or misrepresent your identity or role.</li>
         </ul>
-        <p>Healthcare professionals (doctors, nurses, pharmacists, lab scientists) must hold a valid, unexpired license in their jurisdiction of practice. MedConnect verifies credentials before activating "available" status and may re-verify at any time.</p>
+        <p>Healthcare professionals (doctors, nurses, pharmacists, lab scientists) must hold a valid, unexpired license in their jurisdiction of practice. NousAgent verifies credentials before activating "available" status and may re-verify at any time.</p>
       </>
     ),
   },
@@ -91,8 +91,8 @@ const SECTIONS: Section[] = [
           </p>
         </div>
         <p>
-          All healthcare professionals providing services through MedConnect are independent contractors,
-          not employees or agents of MedConnect. MedConnect does not endorse, recommend, or make any
+          All healthcare professionals providing services through NousAgent are independent contractors,
+          not employees or agents of NousAgent. NousAgent does not endorse, recommend, or make any
           representations regarding the skill, competence, or quality of any provider. Treatment
           decisions are solely between you and your chosen provider.
         </p>
@@ -133,7 +133,7 @@ const SECTIONS: Section[] = [
           <li>Submit false or misleading medical information or symptoms.</li>
           <li>Attempt to access the accounts, records, or communications of other users.</li>
           <li>Introduce malware, viruses, or any other harmful code into the platform.</li>
-          <li>Use the Service to solicit drugs, controlled substances, or services not offered by MedConnect.</li>
+          <li>Use the Service to solicit drugs, controlled substances, or services not offered by NousAgent.</li>
         </ul>
         <p>
           Violation of these rules may result in immediate account termination, reporting to the
@@ -149,14 +149,14 @@ const SECTIONS: Section[] = [
     content: (
       <>
         <p>
-          To the fullest extent permitted by law, MedConnect and its officers, employees, and affiliates
+          To the fullest extent permitted by law, NousAgent and its officers, employees, and affiliates
           shall not be liable for any indirect, incidental, special, consequential, or punitive damages
           arising out of or related to your use of (or inability to use) the Service, including loss of
           data, lost profits, business interruption, or personal injury.
         </p>
         <p>
-          MedConnect's total aggregate liability for any claim relating to the Service, whether in
-          contract, tort, or otherwise, is limited to the total amount actually paid by you to MedConnect
+          NousAgent's total aggregate liability for any claim relating to the Service, whether in
+          contract, tort, or otherwise, is limited to the total amount actually paid by you to NousAgent
           during the twelve (12) months preceding the date the claim arose.
         </p>
       </>
@@ -169,7 +169,7 @@ const SECTIONS: Section[] = [
     content: (
       <>
         <p>
-          Either party may terminate use of the Service at any time. MedConnect may suspend or terminate
+          Either party may terminate use of the Service at any time. NousAgent may suspend or terminate
           your account immediately, without refund, for violations of these Terms or if continued use may
           harm users, providers, or the integrity of the platform.
         </p>
@@ -208,9 +208,9 @@ const SECTIONS: Section[] = [
       <>
         <p>Questions, feedback, or notices regarding these Terms should be directed to:</p>
         <ul className="space-y-1 mt-2">
-          <li>📧 Legal Email: <a href="mailto:legal@medconnect.app" className="text-sky-600 hover:underline">legal@medconnect.app</a></li>
-          <li>📧 Support Email: <a href="mailto:support@medconnect.app" className="text-sky-600 hover:underline">support@medconnect.app</a></li>
-          <li>🏢 Address: MedConnect HQ, 12 Healthcare Way, Victoria Island, Lagos, Nigeria</li>
+          <li>📧 Legal Email: <a href="mailto:legal@NousAgent.app" className="text-sky-600 hover:underline">legal@NousAgent.app</a></li>
+          <li>📧 Support Email: <a href="mailto:support@NousAgent.app" className="text-sky-600 hover:underline">support@NousAgent.app</a></li>
+          <li>🏢 Address: NousAgent HQ, 12 Healthcare Way, Victoria Island, Lagos, Nigeria</li>
         </ul>
         <p className="mt-3 text-xs text-slate-500">Last updated: August 8, 2026</p>
       </>
@@ -225,7 +225,7 @@ export default function TermsPage() {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 h-14">
           <Link to="/" className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500 text-white text-sm font-bold">+</div>
-            <span className="font-bold text-slate-900">MedConnect</span>
+            <span className="font-bold text-slate-900">NousAgent</span>
           </Link>
           <Link to="/dashboard" className="text-sm font-medium text-slate-600 hover:text-sky-600">
             Back to dashboard →
@@ -244,7 +244,7 @@ export default function TermsPage() {
             Terms and Conditions
           </h1>
           <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
-            The rules that govern use of the MedConnect platform. Please read these terms carefully before using our services.
+            The rules that govern use of the NousAgent platform. Please read these terms carefully before using our services.
           </p>
           <p className="mt-3 text-sm text-slate-400">Effective date: August 8, 2026</p>
         </div>
@@ -292,7 +292,7 @@ export default function TermsPage() {
 
       <footer className="border-t border-slate-200 bg-white py-6">
         <div className="mx-auto max-w-5xl px-4 flex flex-col md:flex-row items-center justify-between gap-3 text-sm text-slate-500">
-          <p>© 2026 MedConnect. All rights reserved.</p>
+          <p>© 2026 NousAgent. All rights reserved.</p>
           <div className="flex items-center gap-5">
             <Link to="/faq" className="hover:text-sky-600">FAQ</Link>
             <Link to="/terms" className="hover:text-sky-600">Terms</Link>

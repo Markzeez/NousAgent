@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'maskable-icon.png'],
       manifest: {
-        name: 'MedConnect',
-        short_name: 'MedConnect',
+        name: 'NousAgent',
+        short_name: 'NousAgent',
         description: 'Healthcare at Your Doorstep',
         theme_color: '#0ea5e9',
         background_color: '#ffffff',

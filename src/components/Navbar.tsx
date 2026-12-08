@@ -32,7 +32,7 @@ export default function Navbar({
           </div>
 
           <span className="text-lg font-bold text-slate-900">
-            MedConnect
+            NousAgent
           </span>
         </Link>
 

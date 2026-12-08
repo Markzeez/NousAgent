@@ -200,7 +200,7 @@ function Navbar() {
   return (
     <nav className="flex items-center gap-4 rounded-2xl bg-neutral-200 px-5 py-3 text-indigo-950">
       <Link to="/" className="text-lg font-bold">
-        🩺 medcare
+        🩺 NousAgent
       </Link>
 
       <label className="mx-4 hidden max-w-sm flex-1 items-center gap-2 rounded-full bg-white px-2 py-1.5 md:flex">

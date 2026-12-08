@@ -92,7 +92,7 @@ export default function RegisterPage() {
               />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">MedConnect</h1>
+          <h1 className="text-2xl font-bold text-gray-900">NousAgent</h1>
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
